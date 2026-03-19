@@ -1,4 +1,4 @@
-# Telegram Channel Video Scraper
+# Telegram Channel Scraper
 
 Scans a Telegram channel's message history and bulk-downloads all videos within a date range. Built with **Telethon v1** (user account, MTProto) and **Rich** for terminal output.
 
@@ -78,20 +78,20 @@ A `telegram_session.session` file is saved after login. You will not be asked ag
 ## Usage
 
 ```bash
-# Download all videos in the channel (no date filter)
-python main.py
+# Download all files in the channel (no date filter)
+python *_scrapper.py
 
 # Filter by date range
-python main.py --from 2024-01-01 --to 2024-06-30
+python *_scrapper.py --from 2024-01-01 --to 2024-06-30
 
 # From a specific date until today
-python main.py --from 2024-06-01
+python *_scrapper.py --from 2024-06-01
 
 # Target a different channel without editing config.py
-python main.py --channel @other_channel --from 2024-01-01
+python *_scrapper.py --channel @other_channel --from 2024-01-01
 
 # Preview what would be downloaded without actually downloading
-python main.py --from 2024-01-01 --dry-run
+python *_scrapper.py --from 2024-01-01 --dry-run
 ```
 
 ### CLI flags
