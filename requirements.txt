@@ -1,0 +1,5 @@
+telethon==1.42.0
+tqdm
+python-dotenv
+qrcode
+rich
