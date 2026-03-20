@@ -63,17 +63,20 @@ def print_dry_run_table(messages: list, downloaded_ids: set):
 VIDEO_EXTENSIONS = {".mp4", ".mkv", ".avi", ".mov", ".webm", ".flv", ".ts", ".m4v"}
 
 
-def is_video(message) -> bool:
+def is_video(message, min_duration: int | None = None) -> bool:
     media = message.media
     if not isinstance(media, MessageMediaDocument) or not media.document:
         return False
     for attr in media.document.attributes:
         if isinstance(attr, DocumentAttributeVideo):
+            if min_duration and attr.duration < min_duration:
+                return False  # too short, skip
             return True
     for attr in media.document.attributes:
         if isinstance(attr, DocumentAttributeFilename):
             if Path(attr.file_name).suffix.lower() in VIDEO_EXTENSIONS:
                 return True
+        
     return False
 
 
@@ -140,6 +143,7 @@ async def scan_channel(
     channel: str,
     date_from: datetime | None,
     date_to: datetime | None,
+    min_duration:int | None = None
 ) -> list:
     """Return list of video messages within the date range."""
     videos = []
@@ -168,7 +172,7 @@ async def scan_channel(
             if date_from and msg_date < date_from:
                 break
 
-            if is_video(message):
+            if is_video(message, min_duration):
                 videos.append(message)
                 status.update(
                     f"[bold]Scanning...[/bold] {scanned} messages checked, "
@@ -192,11 +196,12 @@ async def download_videos(
     date_from: datetime | None,
     date_to: datetime | None,
     dry_run: bool = False,
+    min_duration: int | None = None
 ):
 
     # Populate session cache so numeric IDs can be resolved
     entity = await resolve_channel(client, channel)
-    messages = await scan_channel(client, entity, date_from, date_to)
+    messages = await scan_channel(client, entity, date_from, date_to, min_duration)
 
     if not messages:
         console.print("[yellow]No videos found in the specified range.[/yellow]")
@@ -278,7 +283,7 @@ async def scrapper():
         me = await client.get_me()
         console.print(f"[green]🔐 Logged in as:[/green] {me.first_name} (@{me.username})")
 
-        await download_videos(client, channel, date_from, date_to, dry_run=args.dry_run)
+        await download_videos(client, channel, date_from, date_to, dry_run=args.dry_run, min_duration=args.min_duration)
 
 
 

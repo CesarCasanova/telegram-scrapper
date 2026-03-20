@@ -1,4 +1,5 @@
 import argparse
+import json
 from datetime import datetime, timezone
 from rich.console import Console
 from rich.table import Table
@@ -13,6 +14,7 @@ def parse_args():
     parser.add_argument("--from", dest="date_from", default=None, metavar="YYYY-MM-DD")
     parser.add_argument("--to",   dest="date_to",   default=None, metavar="YYYY-MM-DD")
     parser.add_argument("--dry-run", action="store_true", help="List videos without downloading")
+    parser.add_argument("--min-duration", dest="min_duration", default=None, type=int, metavar="SECONDS", help="Only download videos longer than this duration in seconds")
     return parser.parse_args()
 
 
